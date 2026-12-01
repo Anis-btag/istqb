@@ -1,0 +1,22 @@
+{
+  "name": "Demo shop / SauceDemo-style login",
+  "base_url": "http://127.0.0.1:8765/index.html",
+  "start_path": "",
+  "urls": {"login page": "index.html", "products page": "inventory.html"},
+  "elements": {
+    "error message": "css=[data-test=error]",
+    "sort": "css=[data-test=product-sort-container]",
+    "sort dropdown": "css=[data-test=product-sort-container]"
+  },
+  "pages": {
+    "products page": [
+      {"action": "assert_url", "value": "inventory.html"},
+      {"action": "assert_text", "value": "Products"}
+    ],
+    "login page": [
+      {"action": "assert_visible", "target": "button=Login"}
+    ]
+  },
+  "allowed_domains": [],
+  "destructive_keywords": []
+}

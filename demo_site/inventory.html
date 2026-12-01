@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Demo Shop - Products</title>
+<style>body{font-family:sans-serif;max-width:600px;margin:40px auto}</style></head>
+<body><h1 class="title">Products</h1>
+<nav><a href="about.html">About</a></nav>
+<label for="sort">Sort by</label>
+<select id="sort" data-test="product-sort-container"><option>Name (A to Z)</option><option>Price (low to high)</option></select>
+<ul id="items"><li>Backpack - $29.99</li><li>Bike Light - $9.99</li></ul>
+<p id="sort-state">Sorted by: Name (A to Z)</p>
+<button id="delete-account" onclick="document.getElementById('msg').textContent='Account deleted'">Delete account</button>
+<p id="msg"></p>
+<script>
+document.getElementById('sort').addEventListener('change',e=>{
+ document.getElementById('sort-state').textContent='Sorted by: '+e.target.value;
+ const ul=document.getElementById('items');
+ ul.innerHTML = e.target.value.startsWith('Price') ? '<li>Bike Light - $9.99</li><li>Backpack - $29.99</li>' : '<li>Backpack - $29.99</li><li>Bike Light - $9.99</li>';
+});
+</script></body></html>

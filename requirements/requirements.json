@@ -1,0 +1,14 @@
+[
+  {
+    "id": "US-01",
+    "title": "User login",
+    "user_story": "As a registered user, I want to log in with my username and password so that I can access the products page.",
+    "acceptance_criteria": [
+      {"id": "AC-01-1", "description": "A user with valid credentials is redirected to the products page after clicking Login."},
+      {"id": "AC-01-2", "description": "Logging in with an empty username shows the error message 'Epic sadface: Username is required'."},
+      {"id": "AC-01-3", "description": "Logging in with an empty password shows the error message 'Epic sadface: Password is required'."},
+      {"id": "AC-01-4", "description": "Logging in with a wrong password shows the error message 'Epic sadface: Username and password do not match any user in this service'."},
+      {"id": "AC-01-5", "description": "The locked-out user cannot log in and sees the error message 'Epic sadface: Sorry, this user has been locked out.'"}
+    ]
+  }
+]

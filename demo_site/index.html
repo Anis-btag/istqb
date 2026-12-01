@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Demo Shop - Login</title>
+<style>body{font-family:sans-serif;max-width:340px;margin:60px auto}input,button{display:block;width:100%;margin:8px 0;padding:8px}.error{background:#e2231a;color:#fff;padding:8px;display:none}</style></head>
+<body><h1>Demo Shop</h1>
+<form id="login-form" autocomplete="off">
+ <div class="error" data-test="error" id="error"></div>
+ <input id="user-name" name="user-name" placeholder="Username" data-test="username" type="text">
+ <input id="password" name="password" placeholder="Password" data-test="password" type="password">
+ <input id="login-button" type="submit" value="Login" data-test="login-button">
+</form>
+<script>
+const USERS={standard_user:"secret_sauce",locked_out_user:"secret_sauce"};
+document.getElementById('login-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const u=document.getElementById('user-name').value,p=document.getElementById('password').value,err=document.getElementById('error');
+ let msg=null;
+ if(!u)msg="Epic sadface: Username is required";
+ else if(!p)msg="Epic sadface: Password is required";
+ else if(USERS[u]!==p)msg="Epic sadface: Username and password do not match any user in this service";
+ else if(u==="locked_out_user")msg="Epic sadface: Sorry, this user has been locked out.";
+ if(msg){err.textContent=msg;err.style.display='block';return;}
+ sessionStorage.setItem('user',u);location.href='inventory.html';
+});
+</script></body></html>

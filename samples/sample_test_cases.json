@@ -1,0 +1,97 @@
+[
+  {
+    "id": "TC-001",
+    "user_story": "US-01",
+    "objective": "Verify successful login",
+    "preconditions": "The user is on the login page.",
+    "test_data": {
+      "username": "standard_user",
+      "password": "secret_sauce"
+    },
+    "steps": [
+      "Enter the username.",
+      "Enter the password.",
+      "Click the Login button."
+    ],
+    "expected_result": "The products page is displayed.",
+    "type": "positive",
+    "technique": "equivalence partitioning",
+    "acceptance_criterion": "AC-01-1"
+  },
+  {
+    "id": "TC-002",
+    "user_story": "US-01",
+    "objective": "Verify login with empty username",
+    "preconditions": "The user is on the login page.",
+    "test_data": {
+      "username": "",
+      "password": "secret_sauce"
+    },
+    "steps": [
+      "Leave the username field empty.",
+      "Enter the password.",
+      "Click the Login button."
+    ],
+    "expected_result": "The error message 'Epic sadface: Username is required' is displayed.",
+    "type": "negative",
+    "technique": "equivalence partitioning",
+    "acceptance_criterion": "AC-01-2"
+  },
+  {
+    "id": "TC-003",
+    "user_story": "US-01",
+    "objective": "Verify login with empty password",
+    "preconditions": "The user is on the login page.",
+    "test_data": {
+      "username": "standard_user",
+      "password": ""
+    },
+    "steps": [
+      "Enter the username.",
+      "Leave the password field empty.",
+      "Click the Login button."
+    ],
+    "expected_result": "The error message 'Epic sadface: Password is required' is displayed.",
+    "type": "negative",
+    "technique": "equivalence partitioning",
+    "acceptance_criterion": "AC-01-3"
+  },
+  {
+    "id": "TC-004",
+    "user_story": "US-01",
+    "objective": "Verify login with wrong password",
+    "preconditions": "The user is on the login page.",
+    "test_data": {
+      "username": "standard_user",
+      "password": "wrong_password"
+    },
+    "steps": [
+      "Enter the username.",
+      "Enter the password.",
+      "Click the Login button."
+    ],
+    "expected_result": "The error message 'Epic sadface: Username and password do not match any user in this service' is displayed.",
+    "type": "negative",
+    "technique": "equivalence partitioning",
+    "acceptance_criterion": "AC-01-4"
+  },
+  {
+    "id": "TC-005",
+    "user_story": "US-01",
+    "objective": "Verify locked out user cannot log in",
+    "preconditions": "The user is on the login page.",
+    "test_data": {
+      "username": "locked_out_user",
+      "password": "secret_sauce"
+    },
+    "steps": [
+      "Enter the username.",
+      "Enter the password.",
+      "Click the Login button."
+    ],
+    "expected_result": "The error message 'Epic sadface: Sorry, this user has been locked out.' is displayed.",
+    "type": "negative",
+    "technique": "decision table",
+    "acceptance_criterion": "AC-01-5"
+  }
+]
