@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from bugs import service as bugsvc
+from interface import theme
 from bugs.bugzilla import BugzillaClient, BugzillaError
 from config import get_data_dir, resolve_data_path
 from reports import html_report, pdf_report
@@ -20,7 +21,7 @@ def bugs(db) -> None:
     if not found:
         st.info("No bug reports match. Confirm failures on the **Execution Results** page to create them.")
         return
-    st.dataframe(pd.DataFrame([{"ID": b["bug_id"], "Title": b["title"], "Module": b["module"], "Severity": b["severity"],
+    st.dataframe(pd.DataFrame([{"ID": b["bug_id"], "Title": b["title"], "Module": b["module"], "Severity": theme.SEV_ICON[b["severity"]] + " " + b["severity"],
                                 "Status": b["status"], "Assigned": b["assigned_to"], "Opened": b["date_opened"]} for b in found]),
                  use_container_width=True, hide_index=True)
     st.download_button("Export list as HTML", html_report.render_bug_list(found), "bug_list.html", "text/html")

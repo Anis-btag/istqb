@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from bugs import service as bugsvc
+from interface import theme
 from config import BASE_DIR, reports_dir, resolve_data_path
 from execution.actions import validate_actions
 from execution.models import ExecutableTest
@@ -69,7 +70,7 @@ def execution(db) -> None:
             db.set_executable(c_["tc_id"], res.actions, res.status, res.notes, approved=False)
         st.rerun()
     cases = db.list_test_cases()
-    st.dataframe(pd.DataFrame([{"ID": c_["tc_id"], "Objective": c_["data"]["objective"], "Translation": c_["translation_status"],
+    st.dataframe(pd.DataFrame([{"ID": c_["tc_id"], "Objective": c_["data"]["objective"], "Translation": {"READY": "🟢 READY", "REVIEW": "🟡 REVIEW", "BLOCKED": "⛔ BLOCKED"}.get(c_["translation_status"], "⚪ " + c_["translation_status"]),
                                 "Approved": c_["approved"], "Notes": " | ".join(c_["translation_notes"])} for c_ in cases]),
                  use_container_width=True, hide_index=True)
 
@@ -148,7 +149,7 @@ def results(db: Database) -> None:
         st.json(run["environment"])
 
     rows = db.get_results(run_id)
-    st.dataframe(pd.DataFrame([{"ID": r["tc_id"], "Status": r["status"], "Duration (s)": r["duration_s"],
+    st.dataframe(pd.DataFrame([{"ID": r["tc_id"], "Status": theme.with_icon(r["status"]), "Duration (s)": r["duration_s"],
                                 "Failed step / reason": r["failed_step"] or r["blocked_reason"], "Review": r["review_status"]} for r in rows]),
                  use_container_width=True, hide_index=True)
     for r in rows:

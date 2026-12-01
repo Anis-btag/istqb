@@ -7,19 +7,22 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+from branding import ACCENT, APP_NAME, logo_data_uri
 from config import reports_dir, resolve_data_path
 from storage.db import Database
 
 CSS = """
 body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#f4f6f8;color:#1f2937}
 .wrap{max-width:1050px;margin:0 auto;padding:24px}
-h1{margin:0 0 4px}h2{margin-top:32px;border-bottom:2px solid #d1d5db;padding-bottom:4px}
+h1{margin:0 0 4px}h2{margin-top:32px;border-bottom:2px solid #BC3F05;padding-bottom:4px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #e5e7eb}
+.brand img{width:44px;height:44px;border-radius:10px}.brand b{font-size:20px;color:#BC3F05}.brand span{display:block;font-size:12px;color:#6b7280}
 .card{background:#fff;border-radius:8px;padding:16px 20px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .stat{text-align:center;padding:12px;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .stat b{display:block;font-size:28px}
 table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid #e5e7eb;padding:6px 10px;text-align:left;vertical-align:top;font-size:14px}
-th{background:#eef2f7;width:1%;white-space:nowrap}
+th{background:#fdeee6;width:1%;white-space:nowrap}
 .badge{padding:2px 10px;border-radius:12px;color:#fff;font-weight:600;font-size:13px}
 .PASS{background:#16a34a}.FAIL{background:#dc2626}.BLOCKED{background:#d97706}.ERROR{background:#7c3aed}
 .sev-Critical{background:#991b1b}.sev-Major{background:#dc2626}.sev-Minor{background:#d97706}.sev-Low{background:#2563eb}
@@ -46,9 +49,15 @@ def image_tag(rel_path: str, embed: bool = True) -> str:
     return f'<img class="shot" alt="screenshot" src="{esc(path.as_uri())}">'
 
 
+def _brand() -> str:
+    logo = logo_data_uri(96)
+    img = f'<img src="{logo}" alt="{APP_NAME}">' if logo else ""
+    return f'<div class="brand">{img}<div><b>{APP_NAME}</b><span>AI-powered ISTQB test automation</span></div></div>'
+
+
 def _page(title: str, body: str) -> str:
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{esc(title)}</title>'
-            f'<style>{CSS}</style></head><body><div class="wrap">{body}'
+            f'<style>{CSS}</style></head><body><div class="wrap">{_brand()}{body}'
             f'<p class="small">Generated {datetime.now():%Y-%m-%d %H:%M:%S}</p></div></body></html>')
 
 
@@ -62,7 +71,7 @@ def render_run_report(db: Database, run_id: str, embed_images: bool = True) -> s
         raise ValueError(f"Unknown run {run_id}")
     results = db.get_results(run_id)
     env = run["environment"]
-    env_rows = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in env.items())
+    env_rows = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in env.items() if k != "browser")
     stats = "".join(f'<div class="stat"><b>{n}</b>{label}</div>' for label, n in (
         ("Total", run["total"]), ("Passed", run["passed"]), ("Failed", run["failed"]),
         ("Blocked", run["blocked"]), ("Errors", run["errors"])))

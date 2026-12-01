@@ -1,4 +1,4 @@
-# AI-Powered ISTQB Software Testing Tool
+# TestIT: AI-Powered ISTQB Software Testing Tool
 
 Requirements → AI-generated ISTQB test cases → validation → structured, executable steps → Playwright execution on any website → failure review → ISTQB/Bugzilla-style bug reports → HTML/PDF reports. Everything is stored in SQLite and driven from a Streamlit interface.
 
@@ -11,7 +11,9 @@ execution/   actions.py (structured step format) · translator.py (test case -> 
 bugs/        service.py (failure review, drafts, duplicate detection, status) · bugzilla.py (optional API)
 reports/     html_report.py · pdf_report.py
 storage/     db.py (SQLite)
-interface/   Streamlit app (9 sections)
+interface/   Streamlit app (9 sections) · theme.py = TestIT look & feel (CSS, hover effects)
+media/       logo.jfif (TestIT logo; replace it with your own file of the same name)
+branding.py  app name, colours, logo loading (used by the app and the reports)
 tests/       pytest suite
 demo_site/   small SauceDemo-like website for safe end-to-end testing
 samples/     demo/SauceDemo site profiles + sample test cases

@@ -7,7 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import streamlit as st  # noqa: E402
 
 from config import setup_logging  # noqa: E402
-from interface import v_bugs, v_execution, v_home, v_requirements  # noqa: E402
+from branding import APP_NAME, logo_image  # noqa: E402
+from interface import theme, v_bugs, v_execution, v_home, v_requirements  # noqa: E402
 from storage.db import Database  # noqa: E402
 
 SECTIONS = {
@@ -24,13 +25,16 @@ SECTIONS = {
 
 
 def main() -> None:
-    st.set_page_config(page_title="ISTQB AI Test Tool", page_icon="🧪", layout="wide")
+    st.set_page_config(page_title=f"{APP_NAME} - AI test automation", page_icon=logo_image() or "🧪", layout="wide")
     setup_logging()
+    theme.apply_theme()
     db = Database()
-    st.sidebar.title("🧪 ISTQB AI Test Tool")
-    st.sidebar.caption(db.get_setting("project_name", "ISTQB Project"))
-    choice = st.sidebar.radio("Navigation", list(SECTIONS), key="nav")
-    st.title(choice)
+    theme.sidebar_brand(db.get_setting("project_name", "ISTQB Project"))
+    choice = st.sidebar.radio("Navigation", list(SECTIONS), key="nav", label_visibility="collapsed",
+                              format_func=lambda name: f"{theme.NAV_ICONS[name]}  {name}")
+    st.sidebar.markdown("---")
+    st.sidebar.caption("Local AI · Playwright · ISTQB")
+    theme.page_header(choice)
     try:
         SECTIONS[choice](db)
     except Exception as exc:  # last-resort guard so the UI never shows a raw crash page

@@ -12,6 +12,9 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+import io
+
+from branding import APP_NAME, logo_png_bytes
 from config import reports_dir, resolve_data_path
 from storage.db import Database
 
@@ -41,13 +44,22 @@ def _image(rel: str):
     return Image(str(path), width=width, height=min(width * h / w, 200 * mm))
 
 
+def _brand_header() -> list:
+    data = logo_png_bytes(128)
+    cell = [Image(io.BytesIO(data), width=12 * mm, height=12 * mm)] if data else []
+    table = Table([cell + [Paragraph(f"<b>{APP_NAME}</b> - AI-powered ISTQB test automation", _S["BodyText"])]],
+                  colWidths=[15 * mm, 150 * mm] if cell else [165 * mm])
+    table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
+    return [table, Spacer(1, 4 * mm)]
+
+
 def run_report_pdf(db: Database, run_id: str, out_path: Path | None = None) -> Path:
     run = db.get_run(run_id)
     if run is None:
         raise ValueError(f"Unknown run {run_id}")
     results = db.get_results(run_id)
     out_path = out_path or reports_dir() / f"run_{run_id}_{datetime.now():%Y%m%d_%H%M%S}.pdf"
-    story = [_p("Test Execution Report", "Title"),
+    story = _brand_header() + [_p("Test Execution Report", "Title"),
              _kv_table([("Project", run["project_name"]), ("Website URL", run["website_url"]),
                         ("Execution date", f'{run["started_at"]} to {run["finished_at"]}'),
                         ("Duration", f'{run["duration_s"]} s'), ("Browser", run["browser"]),
@@ -85,7 +97,7 @@ def bug_report_pdf(db: Database, bug: dict, out_path: Path | None = None) -> Pat
     out_path = out_path or reports_dir() / f"bug_{bug['bug_id']}_{datetime.now():%Y%m%d_%H%M%S}.pdf"
     steps = "\n".join(re.sub(r"^\d+\.\s*", f"{i}. ", s) if re.match(r"^\d+\.", s) else s
                       for i, s in enumerate(bug.get("steps_to_reproduce", []), 1))
-    story = [_p(f'Bug Report {bug["bug_id"]}', "Title"), _kv_table([
+    story = _brand_header() + [_p(f'Bug Report {bug["bug_id"]}', "Title"), _kv_table([
         ("Bug_ID", bug["bug_id"]), ("Title", bug["title"]), ("Description", bug["description"]), ("Module", bug["module"]),
         ("Version", bug["version"]), ("Preconditions", bug["preconditions"]), ("Steps to reproduce", steps),
         ("Expected result", bug["expected_result"]), ("Actual result", bug["actual_result"]), ("Impact", bug["impact"]),

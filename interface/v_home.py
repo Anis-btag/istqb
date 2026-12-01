@@ -2,6 +2,8 @@ import os
 
 import streamlit as st
 
+from interface import theme
+
 from bugs.bugzilla import BugzillaClient
 from config import get_data_dir, get_db_path
 from generator.llm_client import HOST, MODEL, check_connection
@@ -9,23 +11,24 @@ from generator.llm_client import HOST, MODEL, check_connection
 
 def dashboard(db) -> None:
     runs, bugs = db.list_runs(), db.list_bugs()
-    cols = st.columns(5)
-    cols[0].metric("Requirements", len(db.list_requirements()))
-    cols[1].metric("Test cases", len(db.list_test_cases()))
-    cols[2].metric("Runs", len(runs))
-    cols[3].metric("Open bugs", sum(b["status"] in ("Open", "In Progress", "Reopened") for b in bugs))
-    cols[4].metric("Failures to review", len(db.list_failures("pending")))
+    theme.stat_cards([
+        ("Requirements", len(db.list_requirements()), "📋", "#BC3F05"),
+        ("Test cases", len(db.list_test_cases()), "🧪", "#2563eb"),
+        ("Runs", len(runs), "🚀", "#7c3aed"),
+        ("Open bugs", sum(b["status"] in ("Open", "In Progress", "Reopened") for b in bugs), "🐞", "#dc2626"),
+        ("To review", len(db.list_failures("pending")), "🔎", "#d97706"),
+    ])
     if runs:
         last = runs[0]
         st.subheader(f"Last run: {last['run_id']}")
-        st.write(f"{last['website_url']} — {last['started_at']} — {last['duration_s']} s")
-        c = st.columns(5)
-        for col, (label, key) in zip(c, [("Total", "total"), ("Passed", "passed"), ("Failed", "failed"), ("Blocked", "blocked"), ("Errors", "errors")]):
-            col.metric(label, last[key])
+        st.write(f"{last['website_url']} · {last['started_at']} · {last['duration_s']} s · {last['browser']}")
+        theme.status_bar({"PASS": last["passed"], "FAIL": last["failed"], "BLOCKED": last["blocked"], "ERROR": last["errors"]})
     else:
-        st.info("No test run yet. Start with **Requirements → Test Case Generation → Website Test Execution**.")
-    st.markdown("**Workflow:** 1 Requirements → 2 Generate test cases → 3 Review/edit → 4 Translate & run on a website → "
-                "5 Review failures → 6 Confirm bug reports → 7 Export reports.")
+        st.info("No test run yet. Follow the steps below to start.")
+    st.subheader("How TestIT works")
+    theme.steps_row([("Requirements", "Add user stories and acceptance criteria"), ("Generate", "The local AI writes ISTQB test cases"),
+                     ("Review", "Edit or delete test cases"), ("Run", "A browser robot tests the website"),
+                     ("Review failures", "You decide what is a real bug"), ("Report", "Export bug and test reports")])
 
 
 def settings(db) -> None:

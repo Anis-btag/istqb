@@ -58,3 +58,23 @@ def test_failure_review_shows_duplicate_warning_and_confirm_creates_bug(db):
     next(b for b in at.button if b.label.startswith("Confirm: create NEW")).click()
     at.run()
     assert len(db.list_bugs()) == 2
+
+
+def test_app_works_without_logo_file(monkeypatch):
+    import branding
+    monkeypatch.setattr(branding, "LOGO_CANDIDATES", [])
+    branding.logo_image.cache_clear()
+    branding.logo_data_uri.cache_clear()
+    try:
+        at = open_section("Dashboard")
+        assert not at.exception
+    finally:
+        branding.logo_image.cache_clear()
+        branding.logo_data_uri.cache_clear()
+
+
+def test_logo_is_loaded_and_cropped():
+    import branding
+    img = branding.logo_image()
+    assert img is not None and img.size[0] == img.size[1] and img.getpixel((0, 0))[3] == 0
+    assert branding.logo_data_uri(64).startswith("data:image/png;base64,")
