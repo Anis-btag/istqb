@@ -157,6 +157,7 @@ class Database:
             run["run_id"], run["project_name"], run["website_url"], run["started_at"], run["finished_at"],
             run["duration_s"], run["browser"], json.dumps(run["environment"]), json.dumps(run["config"]),
             len(res), count("PASS"), count("FAIL"), count("BLOCKED"), count("ERROR")))
+        self._x("DELETE FROM results WHERE run_id=?", (run["run_id"],))
         for r in res:
             review = "pending" if r["status"] in ("FAIL", "ERROR") else "n/a"
             self._x("INSERT INTO results(run_id,tc_id,status,duration_s,started_at,failed_step_index,failed_step,expected,"

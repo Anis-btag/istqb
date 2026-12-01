@@ -29,6 +29,8 @@ def main() -> None:
     setup_logging()
     theme.apply_theme()
     db = Database()
+    from storage.maintenance import ensure_indexes
+    ensure_indexes(db)
     theme.sidebar_brand(db.get_setting("project_name", "ISTQB Project"))
     choice = st.sidebar.radio("Navigation", list(SECTIONS), key="nav", label_visibility="collapsed",
                               format_func=lambda name: f"{theme.NAV_ICONS[name]}  {name}")
